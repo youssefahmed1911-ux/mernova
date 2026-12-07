@@ -1,121 +1,181 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import { createContext, useContext, useEffect, useState } from 'react'
+import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, useNavigate } from 'react-router-dom'
+import { api } from './auth/api'
 import './App.css'
 
-function App() {
-  const [count, setCount] = useState(0)
+const AuthContext = createContext(null)
+
+function AuthProvider({ children }) {
+  const [user, setUser] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [sessionError, setSessionError] = useState('')
+
+  useEffect(() => {
+    const controller = new AbortController()
+    const token = sessionStorage.getItem('mernova-token')
+    async function restoreSession() {
+      try {
+        if (token) {
+          const data = await api('/auth/me', {
+            headers: { Authorization: `Bearer ${token}` },
+            signal: controller.signal,
+          })
+          if (!controller.signal.aborted) setUser(data.user)
+        }
+      } catch (error) {
+        if (controller.signal.aborted) return
+        if (error.status === 401) sessionStorage.removeItem('mernova-token')
+        else setSessionError('Could not check your session. Check the backend and reload this page.')
+      } finally {
+        if (!controller.signal.aborted) setLoading(false)
+      }
+    }
+    restoreSession()
+    return () => controller.abort()
+  }, [])
+
+  function signIn(data) {
+    sessionStorage.setItem('mernova-token', data.token)
+    setUser(data.user)
+  }
+
+  function signOut() {
+    sessionStorage.removeItem('mernova-token')
+    setUser(null)
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <AuthContext.Provider value={{ user, loading, sessionError, signIn, signOut }}>
+      {children}
+    </AuthContext.Provider>
+  )
+}
 
-      <div className="ticks"></div>
+function Header() {
+  const { user, signOut } = useContext(AuthContext)
+  return (
+    <header className="site-header">
+      <Link className="brand" to="/">Mernova</Link>
+      <nav aria-label="Account">
+        {user ? <>
+          <span>{user.name}</span>
+          <Link to={`/${user.role}`}>My home</Link>
+          <button className="secondary" onClick={signOut}>Log out</button>
+        </> : <>
+          <Link to="/login">Log in</Link>
+          <Link className="button" to="/register">Create account</Link>
+        </>}
+      </nav>
+    </header>
+  )
+}
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+function Landing() {
+  return (
+    <main className="landing">
+      <h1 id="project-name">Mernova</h1>
+      <p>Car care at your doorstep.</p>
+      <p>Connect with local mechanics and request a home visit.</p>
+      <Link className="button" to="/register">Get started</Link>
+    </main>
+  )
+}
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+function AuthForm({ register = false }) {
+  const { user, signIn } = useContext(AuthContext)
+  const navigate = useNavigate()
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  if (user) return <Navigate to={`/${user.role}`} replace />
+
+  async function submit(event) {
+    event.preventDefault()
+    setError('')
+    const values = Object.fromEntries(new FormData(event.currentTarget))
+    if (new TextEncoder().encode(values.password).length > 72) {
+      setError('Password must be at most 72 UTF-8 bytes. Use a shorter password.')
+      return
+    }
+    setBusy(true)
+    try {
+      const data = await api(register ? '/auth/register' : '/auth/login', {
+        method: 'POST', body: JSON.stringify(values),
+      })
+      signIn(data)
+      navigate(`/${data.user.role}`, { replace: true })
+    } catch (error) {
+      setError(error.status ? error.message : 'Could not connect. Check the backend and try again.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <main className="auth-card">
+      <h1>{register ? 'Create your account' : 'Welcome back'}</h1>
+      <form onSubmit={submit}>
+        <fieldset disabled={busy}>
+          {register && <label>Full name<input name="name" autoComplete="name" required /></label>}
+          <label>Email<input name="email" type="email" autoComplete="email" required /></label>
+          <label>Password<input name="password" type="password" autoComplete={register ? 'new-password' : 'current-password'} required /></label>
+          {register && <>
+            <label>Phone<input name="phone" type="tel" autoComplete="tel" required /></label>
+            <label>Account type
+              <select name="role" defaultValue="" required>
+                <option value="" disabled>Choose your account type</option>
+                <option value="client">Client</option>
+                <option value="mechanic">Mechanic</option>
+              </select>
+            </label>
+          </>}
+          {error && <p className="error" role="alert">{error}</p>}
+          <button type="submit">{busy ? 'Please wait…' : register ? 'Create account' : 'Log in'}</button>
+        </fieldset>
+      </form>
+      <p>{register ? 'Already have an account?' : 'New to Mernova?'}{' '}
+        <Link to={register ? '/login' : '/register'}>{register ? 'Log in' : 'Create account'}</Link>
+      </p>
+    </main>
+  )
+}
+
+function ProtectedHome({ role }) {
+  const { user } = useContext(AuthContext)
+  if (!user) return <Navigate to="/login" replace />
+  if (user.role !== role) return <Navigate to={`/${user.role}`} replace />
+  return (
+    <main className="auth-card">
+      <h1>{role === 'client' ? 'Client home' : 'Mechanic home'}</h1>
+      <p>Welcome, {user.name}.</p>
+      <p>You are logged in as a {role}.</p>
+    </main>
+  )
+}
+
+function SessionGate() {
+  const { loading, sessionError } = useContext(AuthContext)
+  if (loading) return <main className="auth-card" role="status">Checking your session…</main>
+  if (sessionError) return <main className="auth-card" role="alert">{sessionError}</main>
+  return <Outlet />
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <AuthProvider>
+        <Header />
+        <Routes>
+          <Route path="/" element={<Landing />} />
+          <Route element={<SessionGate />}>
+            <Route path="/register" element={<AuthForm key="register" register />} />
+            <Route path="/login" element={<AuthForm key="login" />} />
+            <Route path="/client" element={<ProtectedHome role="client" />} />
+            <Route path="/mechanic" element={<ProtectedHome role="mechanic" />} />
+          </Route>
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </AuthProvider>
+    </BrowserRouter>
   )
 }
 
