@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, useNavigate } from 'react-router-dom'
 import { api } from './auth/api'
+import MechanicProfilePage from './mechanic/MechanicProfilePage'
 import './App.css'
 
 const AuthContext = createContext(null)
@@ -148,8 +149,17 @@ function ProtectedHome({ role }) {
       <h1>{role === 'client' ? 'Client home' : 'Mechanic home'}</h1>
       <p>Welcome, {user.name}.</p>
       <p>You are logged in as a {role}.</p>
+      {role === 'mechanic' && <Link className="button" to="/mechanic/profile">My profile</Link>}
     </main>
   )
+}
+
+// Use case 2: only a logged-in mechanic can open their profile page.
+function MechanicProfileRoute() {
+  const { user } = useContext(AuthContext)
+  if (!user) return <Navigate to="/login" replace />
+  if (user.role !== 'mechanic') return <Navigate to={`/${user.role}`} replace />
+  return <MechanicProfilePage user={user} />
 }
 
 function SessionGate() {
@@ -171,6 +181,7 @@ function App() {
             <Route path="/login" element={<AuthForm key="login" />} />
             <Route path="/client" element={<ProtectedHome role="client" />} />
             <Route path="/mechanic" element={<ProtectedHome role="mechanic" />} />
+            <Route path="/mechanic/profile" element={<MechanicProfileRoute />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

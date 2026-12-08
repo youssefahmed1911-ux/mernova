@@ -4,10 +4,12 @@ const express = require('express');
 const connectDB = require('./db');
 const User = require('./models/User');
 const authRoutes = require('./routes/authRoutes');
+const mechanicProfileRoutes = require('./routes/mechanicProfileRoutes');
 
 const app = express();
 app.use(express.json({ limit: '16kb' }));
 app.use('/api/auth', authRoutes);
+app.use('/api/mechanic-profile', mechanicProfileRoutes);
 
 app.get('/api/health', (_req, res) => {
   res.status(200).json({ status: 'ok' });

@@ -17,3 +17,17 @@ a { color: #125b6b; }
 button:disabled, fieldset:disabled { opacity: .65; }
 .error { color: #a51f2d; text-align: left; }
 @media (max-width: 600px) { .site-header { align-items: flex-start; flex-direction: column; } .auth-card { margin: 1.5rem 1rem; } nav { gap: .8rem; } }
+/* Mechanic profile (use case 2) */
+.profile-card { max-width: 560px; }
+textarea { display: block; width: 100%; margin-top: .4rem; padding: .8rem; border: 1px solid #8896a8; border-radius: 6px; font: inherit; background: white; color: #162c40; box-sizing: border-box; }
+.choices { margin: 1rem 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: .2rem 1rem; }
+.choices legend { font-weight: 600; margin-bottom: .4rem; }
+.choices label { display: flex; align-items: center; gap: .5rem; font-weight: 400; margin: .3rem 0; }
+.choices input { width: auto; margin: 0; accent-color: #166168; }
+form button + button { margin-top: .6rem; }
+.status { font-weight: 600; }
+.available { color: #1d6b3a; }
+.unavailable { color: #8a5a00; }
+.profile-details { display: grid; grid-template-columns: max-content 1fr; gap: .6rem 1.2rem; margin: 1.5rem 0; }
+.profile-details dt { font-weight: 600; }
+.profile-details dd { margin: 0; }
