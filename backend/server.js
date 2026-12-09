@@ -9,6 +9,7 @@ const mechanicProfileRoutes = require('./routes/mechanicProfileRoutes');
 const app = express();
 app.use(express.json({ limit: '16kb' }));
 app.use('/api/auth', authRoutes);
+app.use('/api/cars', require('./routes/carRoutes'));
 app.use('/api/mechanic-profile', mechanicProfileRoutes);
 
 app.get('/api/health', (_req, res) => {
