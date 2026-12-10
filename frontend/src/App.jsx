@@ -3,6 +3,8 @@ import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, useNavigate } fro
 import { api } from './auth/api'
 import MechanicProfilePage from './mechanic/MechanicProfilePage'
 import FindMechanicsPage from './client/FindMechanicsPage'
+import RequestVisitPage from './client/RequestVisitPage'
+import MyRequestsPage from './client/MyRequestsPage'
 import MyReviewsPage from './reviews/MyReviewsPage'
 import MechanicReviewsPage from './reviews/MechanicReviewsPage'
 import './App.css'
@@ -156,6 +158,7 @@ function ProtectedHome({ role }) {
       {role === 'client' && <Link className="button" to="/client/mechanics">Find a mechanic</Link>}
       {role === 'mechanic' && <> <Link className="button secondary" to="/mechanic/reviews">My reviews</Link></>}
       {role === 'client' && <Link className="button" to="/client/reviews">Rate your mechanics</Link>}
+{role === 'client' && <Link className="button" to="/client/requests">My requests</Link>}
     </main>
   )
 }
@@ -174,6 +177,8 @@ function FindMechanicsRoute() {
   if (!user) return <Navigate to="/login" replace />
   if (user.role !== 'client') return <Navigate to={`/${user.role}`} replace />
   return <FindMechanicsPage />
+}
+
 // Use case 6: only a logged-in user with the right role can open the review pages.
 function RoleRoute({ role, children }) {
   const { user } = useContext(AuthContext)
@@ -208,6 +213,8 @@ function App() {
             <Route path="/mechanic" element={<ProtectedHome role="mechanic" />} />
             <Route path="/mechanic/profile" element={<MechanicProfileRoute />} />
             <Route path="/client/mechanics" element={<FindMechanicsRoute />} />
+<Route path="/client/request" element={<RoleRoute role="client"><RequestVisitPage /></RoleRoute>} />
+<Route path="/client/requests" element={<RoleRoute role="client"><MyRequestsPage /></RoleRoute>} />
             <Route path="/mechanic/reviews" element={<OwnReviewsRoute />} />
             <Route path="/client/reviews" element={<RoleRoute role="client"><MyReviewsPage /></RoleRoute>} />
             <Route path="/mechanics/:mechanicId/reviews" element={<RoleRoute><MechanicReviewsPage /></RoleRoute>} />
