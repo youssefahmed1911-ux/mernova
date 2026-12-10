@@ -6,12 +6,17 @@ const User = require('./models/User');
 const authRoutes = require('./routes/authRoutes');
 const mechanicProfileRoutes = require('./routes/mechanicProfileRoutes');
 const browseMechanicsRoutes = require('./routes/browseMechanicsRoutes');
+const serviceRequestRoutes = require('./routes/serviceRequestRoutes');
+const reviewRoutes = require('./routes/reviewRoutes');
 
 const app = express();
 app.use(express.json({ limit: '16kb' }));
 app.use('/api/auth', authRoutes);
+app.use('/api/cars', require('./routes/carRoutes'));
 app.use('/api/mechanic-profile', mechanicProfileRoutes);
 app.use('/api/mechanics', browseMechanicsRoutes);
+app.use('/api/requests', serviceRequestRoutes);
+app.use('/api/reviews', reviewRoutes);
 
 app.get('/api/health', (_req, res) => {
   res.status(200).json({ status: 'ok' });
