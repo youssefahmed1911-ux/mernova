@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { api } from '../auth/api'
 import { AREAS, SERVICES } from '../mechanic/options'
 
@@ -64,6 +65,7 @@ function FindMechanicsPage() {
           <p>Services: {m.services.join(', ')}</p>
           <p>Areas: {m.serviceAreas.join(', ')}</p>
           {m.bio && <p>{m.bio}</p>}
+                    <Link className="button" to="/client/request" state={{ mechanic: m }}>Request a visit</Link>
         </section>
       ))}
     </main>
