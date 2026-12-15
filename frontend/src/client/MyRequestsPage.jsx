@@ -19,7 +19,7 @@ function MyRequestsPage() {
   const [requests, setRequests] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [cancellingId, setCancellingId] = useState('')
+  const [cancellingIds, setCancellingIds] = useState([])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -40,14 +40,14 @@ function MyRequestsPage() {
 
   async function cancel(id) {
     setError('')
-    setCancellingId(id)
+    setCancellingIds((ids) => [...ids, id])
     try {
       const data = await api(`/requests/${id}/cancel`, { method: 'PATCH', headers: authHeaders() })
-      setRequests((current) => current.map((r) => (r._id === id ? { ...r, status: data.request.status } : r)))
+      setRequests((current) => current.map((r) => (r._id === id ? { ...r, status: data.request.status, updatedAt: data.request.updatedAt } : r)))
     } catch (err) {
       setError(err.status ? err.message : 'Could not connect. Check the backend and try again.')
     } finally {
-      setCancellingId('')
+      setCancellingIds((ids) => ids.filter((pendingId) => pendingId !== id))
     }
   }
 
@@ -69,8 +69,8 @@ function MyRequestsPage() {
           {r.mechanicNote && <p>Mechanic's note: {r.mechanicNote}</p>}
           <p className="muted">Last updated: {new Date(r.updatedAt).toLocaleString()}</p>
           {r.status === 'pending' && (
-            <button className="secondary" disabled={cancellingId === r._id} onClick={() => cancel(r._id)}>
-              {cancellingId === r._id ? 'Cancelling…' : 'Cancel request'}
+            <button className="secondary" disabled={cancellingIds.includes(r._id)} onClick={() => cancel(r._id)}>
+              {cancellingIds.includes(r._id) ? 'Cancelling…' : 'Cancel request'}
             </button>
           )}
         </section>

@@ -19,7 +19,7 @@ function MechanicRequestsPage() {
   const [requests, setRequests] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [busyId, setBusyId] = useState('')
+  const [busyIds, setBusyIds] = useState([])
   const [notes, setNotes] = useState({})
 
   useEffect(() => {
@@ -44,7 +44,7 @@ function MechanicRequestsPage() {
 
   async function updateRequest(id, path, body) {
     setError('')
-    setBusyId(id)
+    setBusyIds((ids) => [...ids, id])
     try {
       const data = await api(`/requests/${id}/${path}`, {
         method: 'PATCH',
@@ -68,7 +68,7 @@ function MechanicRequestsPage() {
     } catch (err) {
       setError(err.status ? err.message : 'Could not connect. Check the backend and try again.')
     } finally {
-      setBusyId('')
+      setBusyIds((ids) => ids.filter((pendingId) => pendingId !== id))
     }
   }
 
@@ -109,7 +109,7 @@ function MechanicRequestsPage() {
                   rows={2}
                   value={notes[request._id] ?? ''}
                   onChange={(event) => setNotes((current) => ({ ...current, [request._id]: event.target.value }))}
-                  disabled={busyId === request._id}
+                  disabled={busyIds.includes(request._id)}
                 />
               </label>
             )}
@@ -117,14 +117,14 @@ function MechanicRequestsPage() {
             {request.status === 'pending' && (
               <div className="actions request-actions">
                 <button
-                  disabled={busyId === request._id}
+                  disabled={busyIds.includes(request._id)}
                   onClick={() => updateRequest(request._id, 'respond', { decision: 'accepted' })}
                 >
-                  {busyId === request._id ? 'Saving…' : 'Accept request'}
+                  {busyIds.includes(request._id) ? 'Saving…' : 'Accept request'}
                 </button>
                 <button
                   className="secondary danger"
-                  disabled={busyId === request._id}
+                  disabled={busyIds.includes(request._id)}
                   onClick={() => updateRequest(request._id, 'respond', { decision: 'rejected' })}
                 >
                   Decline request
@@ -134,20 +134,20 @@ function MechanicRequestsPage() {
             {request.status === 'accepted' && (
               <div className="actions request-actions">
                 <button
-                  disabled={busyId === request._id}
+                  disabled={busyIds.includes(request._id)}
                   onClick={() => updateRequest(request._id, 'status', { status: 'on_the_way' })}
                 >
-                  {busyId === request._id ? 'Saving…' : 'Mark on the way'}
+                  {busyIds.includes(request._id) ? 'Saving…' : 'Mark on the way'}
                 </button>
               </div>
             )}
             {request.status === 'on_the_way' && (
               <div className="actions request-actions">
                 <button
-                  disabled={busyId === request._id}
+                  disabled={busyIds.includes(request._id)}
                   onClick={() => updateRequest(request._id, 'status', { status: 'completed' })}
                 >
-                  {busyId === request._id ? 'Saving…' : 'Mark completed'}
+                  {busyIds.includes(request._id) ? 'Saving…' : 'Mark completed'}
                 </button>
               </div>
             )}
