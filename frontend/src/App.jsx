@@ -3,6 +3,7 @@ import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, useNavigate } fro
 import { api } from './auth/api'
 import MechanicProfilePage from './mechanic/MechanicProfilePage'
 import MechanicRequestsPage from './mechanic/MechanicRequestsPage'
+import MyCarsPage from './cars/MyCarsPage'
 import FindMechanicsPage from './client/FindMechanicsPage'
 import RequestVisitPage from './client/RequestVisitPage'
 import MyRequestsPage from './client/MyRequestsPage'
@@ -158,6 +159,7 @@ function ProtectedHome({ role }) {
       {role === 'mechanic' && <Link className="button" to="/mechanic/profile">My profile</Link>}
       {role === 'mechanic' && <Link className="button" to="/mechanic/requests">Service requests</Link>}
       {role === 'client' && <Link className="button" to="/client/mechanics">Find a mechanic</Link>}
+      {role === 'client' && <Link className="button" to="/client/cars">My cars</Link>}
       {role === 'mechanic' && <> <Link className="button secondary" to="/mechanic/reviews">My reviews</Link></>}
       {role === 'client' && <Link className="button" to="/client/reviews">Rate your mechanics</Link>}
 {role === 'client' && <Link className="button" to="/client/requests">My requests</Link>}
@@ -211,6 +213,7 @@ function App() {
           <Route element={<SessionGate />}>
             <Route path="/register" element={<AuthForm key="register" register />} />
             <Route path="/login" element={<AuthForm key="login" />} />
+            <Route path="/client/cars" element={<RoleRoute role="client"><MyCarsPage /></RoleRoute>} />
             <Route path="/client" element={<ProtectedHome role="client" />} />
             <Route path="/mechanic" element={<ProtectedHome role="mechanic" />} />
             <Route path="/mechanic/profile" element={<MechanicProfileRoute />} />
