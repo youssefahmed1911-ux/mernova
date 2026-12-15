@@ -14,7 +14,7 @@ const serviceRequestSchema = new mongoose.Schema({
     enum: ['pending', 'accepted', 'rejected', 'on_the_way', 'completed', 'cancelled'],
     default: 'pending',
   },
-  mechanicNote: { type: String },
+  mechanicNote: { type: String, trim: true, maxlength: 500 },
 }, { timestamps: true });
 
 module.exports = mongoose.model('ServiceRequest', serviceRequestSchema);

@@ -61,12 +61,13 @@ function MyRequestsPage() {
       {requests.map((r) => (
         <section key={r._id}>
           <h2>{r.service} with {r.mechanic?.name ?? 'a mechanic'}</h2>
-          <p>Status: <strong>{STATUS_LABELS[r.status] ?? r.status}</strong></p>
+          <p>Status: <strong className={`request-status status-${r.status}`}>{STATUS_LABELS[r.status] ?? r.status}</strong></p>
           <p>Car: {r.vehicle ? `${r.vehicle.brand} ${r.vehicle.carModel} (${r.vehicle.plateNumber})` : 'Car removed'}</p>
           <p>When: {new Date(r.preferredDate).toLocaleString()}</p>
           <p>Where: {r.address} ({r.area})</p>
           <p>Problem: {r.problemDescription}</p>
           {r.mechanicNote && <p>Mechanic's note: {r.mechanicNote}</p>}
+          <p className="muted">Last updated: {new Date(r.updatedAt).toLocaleString()}</p>
           {r.status === 'pending' && (
             <button className="secondary" disabled={cancellingId === r._id} onClick={() => cancel(r._id)}>
               {cancellingId === r._id ? 'Cancelling…' : 'Cancel request'}
