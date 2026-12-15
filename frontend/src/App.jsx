@@ -157,6 +157,7 @@ function ProtectedHome({ role }) {
       <p>You are logged in as a {role}.</p>
       {role === 'mechanic' && <Link className="button" to="/mechanic/profile">My profile</Link>}
       {role === 'client' && <Link className="button" to="/client/mechanics">Find a mechanic</Link>}
+      {role === 'client' && <Link className="button" to="/client/cars">My cars</Link>}
       {role === 'mechanic' && <> <Link className="button secondary" to="/mechanic/reviews">My reviews</Link></>}
       {role === 'client' && <Link className="button" to="/client/reviews">Rate your mechanics</Link>}
 {role === 'client' && <Link className="button" to="/client/requests">My requests</Link>}
@@ -210,7 +211,7 @@ function App() {
           <Route element={<SessionGate />}>
             <Route path="/register" element={<AuthForm key="register" register />} />
             <Route path="/login" element={<AuthForm key="login" />} />
-            <Route path="/my-cars" element={<MyCarsPage />} />
+            <Route path="/client/cars" element={<RoleRoute role="client"><MyCarsPage /></RoleRoute>} />
             <Route path="/client" element={<ProtectedHome role="client" />} />
             <Route path="/mechanic" element={<ProtectedHome role="mechanic" />} />
             <Route path="/mechanic/profile" element={<MechanicProfileRoute />} />
