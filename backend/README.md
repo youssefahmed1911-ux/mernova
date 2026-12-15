@@ -166,3 +166,35 @@ The health endpoint returned HTTP 200 OK with the expected JSON response.
 **Note:** The default DNS resolution issue remains unresolved on the testing machine and should be reported to the backend developers.
 
 **Tested by:** Adam Mohamed
+
+## 7. Authentication Regression Testing
+
+**Test Date:** December 10, 2026
+**Environment:** Local frontend and backend, MongoDB Atlas, Microsoft Edge headless browser
+
+### Stale backend process
+
+The auth routes and Vite proxy were present in the current source, but the already-running backend process had been started before the auth routes were loaded. The health endpoint still returned `200`, while `GET /api/auth/me` returned `404` both directly from the backend and through the frontend proxy.
+
+Restarting the backend loaded the current route mount (`/api/auth`). The unauthenticated `GET /api/auth/me` then returned `401`, confirming that the route existed and correctly required authentication. Vite was also restarted so it loaded the current `/api` proxy configuration. No application source change was required to resolve the stale-process issue.
+
+### Authentication results
+
+Temporary accounts with unique test emails were created for each role and removed after the checks. Browser tests were run through the frontend at `http://127.0.0.1:5173`, so registration and login used the configured Vite proxy.
+
+| Check | Client | Mechanic |
+|---|---|---|
+| Registration succeeds and opens the matching home page | PASS | PASS |
+| Session is restored after refreshing the page | PASS | PASS |
+| Logout clears the browser session and redirects to login | PASS | PASS |
+| Unauthenticated access to a protected page redirects to login | PASS | PASS |
+| Incorrect password is rejected without creating a session | PASS | PASS |
+| Correct login opens the matching home page | PASS | PASS |
+| Access to the other role's protected page redirects to own home | PASS | PASS |
+| API endpoint restricted to the other role returns `403` | PASS | PASS |
+
+For the API role checks, a client request to `GET /api/mechanic-profile/me` returned `403`; a mechanic request to `GET /api/mechanics` returned `403`. The browser run passed all 19 assertions. The temporary test accounts were removed, and a follow-up database check confirmed none remained.
+
+**Overall Result:** PASS — Client and mechanic authentication, session refresh, logout, protected-page redirects, invalid-password handling, and opposite-role API restrictions were verified.
+
+**Tested by:** Adam Mohamed

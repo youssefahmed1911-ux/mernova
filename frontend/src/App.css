@@ -31,3 +31,21 @@ form button + button { margin-top: .6rem; }
 .profile-details { display: grid; grid-template-columns: max-content 1fr; gap: .6rem 1.2rem; margin: 1.5rem 0; }
 .profile-details dt { font-weight: 600; }
 .profile-details dd { margin: 0; }
+/* Reviews (use case 6) */
+.reviews-card { max-width: 640px; }
+.review-list { list-style: none; padding: 0; margin: 1rem 0 0; }
+.review-item { border-top: 1px solid #d8dee8; padding: 1rem 0; }
+.review-item h2 { font-size: 1.1rem; margin: 0 0 .2rem; }
+.muted { color: #5a6878; font-size: .95rem; }
+.stars { color: #b47712; letter-spacing: .1em; font-size: 1.15rem; }
+.rating-summary { font-size: 1.1rem; }
+.actions { display: flex; gap: .6rem; flex-wrap: wrap; }
+.danger { color: #a51f2d; border-color: #a51f2d; }
+.star-picker { display: flex; gap: .2rem; margin: 1rem 0 0; }
+.star-picker legend { font-weight: 600; margin-bottom: .4rem; }
+.star-picker label { margin: 0; cursor: pointer; }
+.star-picker input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.star-picker input:focus-visible + .star { outline: 3px solid #b47712; outline-offset: 2px; }
+.star { font-size: 2rem; color: #c3cad4; line-height: 1; }
+.star.on { color: #b47712; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
