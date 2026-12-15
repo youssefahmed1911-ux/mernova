@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState } from 'react'
 import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, useNavigate } from 'react-router-dom'
 import { api } from './auth/api'
 import MechanicProfilePage from './mechanic/MechanicProfilePage'
+import MyCarsPage from './cars/MyCarsPage'
 import './App.css'
 
 const AuthContext = createContext(null)
@@ -179,6 +180,7 @@ function App() {
           <Route element={<SessionGate />}>
             <Route path="/register" element={<AuthForm key="register" register />} />
             <Route path="/login" element={<AuthForm key="login" />} />
+            <Route path="/my-cars" element={<MyCarsPage />} />
             <Route path="/client" element={<ProtectedHome role="client" />} />
             <Route path="/mechanic" element={<ProtectedHome role="mechanic" />} />
             <Route path="/mechanic/profile" element={<MechanicProfileRoute />} />
