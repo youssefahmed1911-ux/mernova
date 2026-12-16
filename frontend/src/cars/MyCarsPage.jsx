@@ -14,20 +14,26 @@ export default function MyCarsPage() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
 
-  async function loadCars() {
-    try {
-      setCars(await api('/cars', { headers: authHeaders() }))
-      setError('')
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setLoading(false)
-    }
-  }
+  const [revision, setRevision] = useState(0)
 
   useEffect(() => {
+    const controller = new AbortController()
+    const { signal } = controller
+    async function loadCars() {
+      try {
+        const data = await api('/cars', { headers: authHeaders(), signal })
+        if (signal.aborted) return
+        setCars(data)
+        setError('')
+      } catch (err) {
+        if (!signal.aborted) setError(err.message)
+      } finally {
+        if (!signal.aborted) setLoading(false)
+      }
+    }
     loadCars()
-  }, [])
+    return () => controller.abort()
+  }, [revision])
 
   function handleChange(e) {
     setForm({ ...form, [e.target.name]: e.target.value })
@@ -44,7 +50,7 @@ export default function MyCarsPage() {
       }
       setForm(empty)
       setEditingId(null)
-      await loadCars()
+      setRevision((value) => value + 1)
     } catch (err) {
       setError(err.message)
     }
@@ -66,7 +72,7 @@ export default function MyCarsPage() {
     if (!window.confirm('Delete this car?')) return
     try {
       await api(`/cars/${id}`, { method: 'DELETE', headers: authHeaders() })
-      await loadCars()
+      setRevision((value) => value + 1)
     } catch (err) {
       setError(err.message)
     }

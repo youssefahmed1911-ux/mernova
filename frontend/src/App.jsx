@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState } from 'react'
 import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, useNavigate } from 'react-router-dom'
 import { api } from './auth/api'
 import MechanicProfilePage from './mechanic/MechanicProfilePage'
+import MechanicRequestsPage from './mechanic/MechanicRequestsPage'
 import MyCarsPage from './cars/MyCarsPage'
 import FindMechanicsPage from './client/FindMechanicsPage'
 import RequestVisitPage from './client/RequestVisitPage'
@@ -156,6 +157,7 @@ function ProtectedHome({ role }) {
       <p>Welcome, {user.name}.</p>
       <p>You are logged in as a {role}.</p>
       {role === 'mechanic' && <Link className="button" to="/mechanic/profile">My profile</Link>}
+      {role === 'mechanic' && <Link className="button" to="/mechanic/requests">Service requests</Link>}
       {role === 'client' && <Link className="button" to="/client/mechanics">Find a mechanic</Link>}
       {role === 'client' && <Link className="button" to="/client/cars">My cars</Link>}
       {role === 'mechanic' && <> <Link className="button secondary" to="/mechanic/reviews">My reviews</Link></>}
@@ -215,6 +217,7 @@ function App() {
             <Route path="/client" element={<ProtectedHome role="client" />} />
             <Route path="/mechanic" element={<ProtectedHome role="mechanic" />} />
             <Route path="/mechanic/profile" element={<MechanicProfileRoute />} />
+            <Route path="/mechanic/requests" element={<RoleRoute role="mechanic"><MechanicRequestsPage /></RoleRoute>} />
             <Route path="/client/mechanics" element={<FindMechanicsRoute />} />
 <Route path="/client/request" element={<RoleRoute role="client"><RequestVisitPage /></RoleRoute>} />
 <Route path="/client/requests" element={<RoleRoute role="client"><MyRequestsPage /></RoleRoute>} />

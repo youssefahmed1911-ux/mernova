@@ -70,6 +70,80 @@ exports.getMyRequests = async (req, res) => {
   res.json({ requests });
 };
 
+// GET /api/requests/mechanic/mine : requests assigned to the logged-in mechanic.
+exports.getMechanicRequests = async (req, res) => {
+  const requests = await ServiceRequest.find({ mechanic: req.user._id })
+    .sort({ createdAt: -1 })
+    .populate('client', 'name phone email')
+    .populate('vehicle', 'brand carModel year plateNumber color');
+  res.json({ requests });
+};
+
+// PATCH /api/requests/:id/respond : accept or reject a pending request assigned to this mechanic.
+exports.respondToRequest = async (req, res) => {
+  const { decision, mechanicNote } = req.body || {};
+  if (!isId(req.params.id)) {
+    return res.status(404).json({ message: 'Request not found.' });
+  }
+  if (!['accepted', 'rejected'].includes(decision)) {
+    return res.status(400).json({ message: 'Choose accept or reject.' });
+  }
+  if (mechanicNote !== undefined && (typeof mechanicNote !== 'string' || mechanicNote.length > 500)) {
+    return res.status(400).json({ message: 'Keep your note under 500 characters.' });
+  }
+
+  const update = { status: decision };
+  if (mechanicNote !== undefined) update.mechanicNote = mechanicNote.trim();
+
+  const request = await ServiceRequest.findOneAndUpdate(
+    { _id: req.params.id, mechanic: req.user._id, status: 'pending' },
+    update,
+    { returnDocument: 'after' },
+  );
+  if (request) {
+    return res.json({ request });
+  }
+
+  const existing = await ServiceRequest.findOne({ _id: req.params.id, mechanic: req.user._id });
+  if (!existing) {
+    return res.status(404).json({ message: 'Request not found.' });
+  }
+  res.status(409).json({ message: 'Only a pending request can be accepted or rejected.' });
+};
+
+// PATCH /api/requests/:id/status : advance an accepted job through its work statuses.
+exports.updateJobStatus = async (req, res) => {
+  const { status, mechanicNote } = req.body || {};
+  if (!isId(req.params.id)) {
+    return res.status(404).json({ message: 'Request not found.' });
+  }
+  if (!['on_the_way', 'completed'].includes(status)) {
+    return res.status(400).json({ message: 'Choose on the way or completed.' });
+  }
+  if (mechanicNote !== undefined && (typeof mechanicNote !== 'string' || mechanicNote.length > 500)) {
+    return res.status(400).json({ message: 'Keep your note under 500 characters.' });
+  }
+
+  const previousStatus = status === 'on_the_way' ? 'accepted' : 'on_the_way';
+  const update = { status };
+  if (mechanicNote !== undefined) update.mechanicNote = mechanicNote.trim();
+
+  const request = await ServiceRequest.findOneAndUpdate(
+    { _id: req.params.id, mechanic: req.user._id, status: previousStatus },
+    update,
+    { returnDocument: 'after' },
+  );
+  if (request) {
+    return res.json({ request });
+  }
+
+  const existing = await ServiceRequest.findOne({ _id: req.params.id, mechanic: req.user._id });
+  if (!existing) {
+    return res.status(404).json({ message: 'Request not found.' });
+  }
+  res.status(409).json({ message: `A job must be ${previousStatus === 'accepted' ? 'accepted' : 'on the way'} before it can be updated to ${status === 'on_the_way' ? 'on the way' : 'completed'}.` });
+};
+
 // PATCH /api/requests/:id/cancel : cancel one of my requests, only while it is pending.
 exports.cancelRequest = async (req, res) => {
   if (!isId(req.params.id)) {
